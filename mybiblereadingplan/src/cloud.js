@@ -10,6 +10,32 @@ export function normalizeEmail(value) {
   return email.includes("@") ? email : null;
 }
 
+export function resolveAuthRedirectUrl(
+  locationLike = globalThis.location,
+  appPath = "/mybiblereadingplan/",
+) {
+  if (!locationLike) {
+    return `https://chadwolenhaupt.com${appPath}`;
+  }
+  const origin = locationLike.origin || "https://chadwolenhaupt.com";
+  const host = locationLike.hostname || "";
+  const path = locationLike.pathname || "/";
+  if (host.endsWith("chadwolenhaupt.com") && !path.includes("/mybiblereadingplan")) {
+    return `${origin}${appPath}`;
+  }
+  if (path.includes("/mybiblereadingplan")) {
+    const base = path.endsWith("/")
+      ? path
+      : path.replace(/\/index\.html?$/, "/");
+    const normalized = base.includes("/mybiblereadingplan/")
+      ? base.slice(0, base.indexOf("/mybiblereadingplan/") + "/mybiblereadingplan/".length)
+      : `${base.replace(/\/?$/, "/")}`;
+    return `${origin}${normalized.endsWith("/") ? normalized : `${normalized}/`}`;
+  }
+  const folder = path.endsWith("/") ? path : path.replace(/[^/]+$/, "");
+  return `${origin}${folder.endsWith("/") ? folder : `${folder}/`}`;
+}
+
 export function createCloudClient({
   supabaseUrl,
   anonKey,
@@ -38,8 +64,16 @@ export function createCloudClient({
     }
   }
 
-  async function request(path, { method = "GET", body, headers = {} } = {}) {
-    const response = await fetchImpl(`${supabaseUrl}${path}`, {
+  async function request(path, { method = "GET", body, headers = {}, query } = {}) {
+    const url = new URL(`${supabaseUrl}${path}`);
+    if (query) {
+      for (const [key, value] of Object.entries(query)) {
+        if (value != null && value !== "") {
+          url.searchParams.set(key, value);
+        }
+      }
+    }
+    const response = await fetchImpl(url.toString(), {
       method,
       headers: {
         apikey: anonKey,
@@ -67,6 +101,17 @@ export function createCloudClient({
     return data;
   }
 
+  async function hydrateSession(tokens) {
+    saveSession(tokens);
+    try {
+      const user = await request("/auth/v1/user");
+      saveSession({ ...tokens, user });
+    } catch {
+      // token session still usable without hydrated user profile
+    }
+    return session;
+  }
+
   return {
     isConfigured: true,
     getSession() {
@@ -77,12 +122,13 @@ export function createCloudClient({
       if (!normalized) {
         throw new Error("Enter a valid email address.");
       }
+      // GoTrue expects redirect_to as a query param, not only a body field.
       await request("/auth/v1/otp", {
         method: "POST",
+        query: redirectTo ? { redirect_to: redirectTo } : undefined,
         body: {
           email: normalized,
           create_user: true,
-          ...(redirectTo ? { email_redirect_to: redirectTo } : {}),
         },
         headers: {
           Authorization: `Bearer ${anonKey}`,
@@ -93,16 +139,33 @@ export function createCloudClient({
     async exchangeCodeFromUrl(url = globalThis.location?.href) {
       if (!url) return null;
       const parsed = new URL(url);
+      const hash = new URLSearchParams(parsed.hash.replace(/^#/, ""));
+      const access_token =
+        parsed.searchParams.get("access_token") || hash.get("access_token");
+      const refresh_token =
+        parsed.searchParams.get("refresh_token") || hash.get("refresh_token");
+      if (access_token) {
+        return hydrateSession({ access_token, refresh_token });
+      }
+
+      const token_hash =
+        parsed.searchParams.get("token_hash") || hash.get("token_hash");
+      const type = parsed.searchParams.get("type") || hash.get("type") || "email";
+      if (token_hash) {
+        const verified = await request("/auth/v1/verify", {
+          method: "POST",
+          body: { token_hash, type },
+          headers: { Authorization: `Bearer ${anonKey}` },
+        });
+        return hydrateSession({
+          access_token: verified.access_token,
+          refresh_token: verified.refresh_token,
+          user: verified.user,
+        });
+      }
+
       const code = parsed.searchParams.get("code");
       if (!code) {
-        // hash tokens from older magic links
-        const hash = new URLSearchParams(parsed.hash.replace(/^#/, ""));
-        const access_token = hash.get("access_token");
-        const refresh_token = hash.get("refresh_token");
-        if (access_token) {
-          saveSession({ access_token, refresh_token });
-          return session;
-        }
         return null;
       }
       const data = await request("/auth/v1/token?grant_type=pkce", {
@@ -110,19 +173,17 @@ export function createCloudClient({
         body: { auth_code: code },
         headers: { Authorization: `Bearer ${anonKey}` },
       }).catch(async () =>
-        // fallback grant type used by some projects
         request("/auth/v1/token?grant_type=authorization_code", {
           method: "POST",
           body: { auth_code: code },
           headers: { Authorization: `Bearer ${anonKey}` },
         }),
       );
-      saveSession({
+      return hydrateSession({
         access_token: data.access_token,
         refresh_token: data.refresh_token,
         user: data.user,
       });
-      return session;
     },
     async signOut() {
       if (session?.access_token) {

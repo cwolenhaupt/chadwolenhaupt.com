@@ -1,5 +1,5 @@
 import { buildCalendarCells, entryStatus, formatPlanDate } from "./src/calendar.js";
-import { createCloudClient } from "./src/cloud.js";
+import { createCloudClient, resolveAuthRedirectUrl } from "./src/cloud.js";
 import { appConfig } from "./src/config.js";
 import { computeStats, formatPercent, resolveActiveDate, toggleCompleted } from "./src/progress.js";
 import { loadLocalState, saveLocalState } from "./src/storage.js";
@@ -370,11 +370,11 @@ function bindEvents() {
     }
     try {
       const email = elements.backupEmail.value;
-      const redirectTo = `${window.location.origin}${window.location.pathname}`;
+      const redirectTo = resolveAuthRedirectUrl(window.location);
       await cloud.sendMagicLink(email, redirectTo);
       showCloudDialog(
         "Check your email",
-        "We sent a passwordless magic link. Open it on this device to connect backup and sync.",
+        `We sent a passwordless sign-in link. Open it on this device to connect backup. It should return you to ${redirectTo}`,
       );
       showToast("Magic link sent.");
     } catch (error) {
@@ -456,13 +456,20 @@ async function start() {
 
     if (cloud) {
       try {
-        await cloud.exchangeCodeFromUrl(window.location.href);
-        if (window.location.search.includes("code=") || window.location.hash.includes("access_token")) {
-          const clean = `${window.location.origin}${window.location.pathname}`;
+        const authed = await cloud.exchangeCodeFromUrl(window.location.href);
+        if (
+          authed ||
+          window.location.search.includes("code=") ||
+          window.location.search.includes("token_hash=") ||
+          window.location.hash.includes("access_token") ||
+          window.location.hash.includes("token_hash")
+        ) {
+          const clean = resolveAuthRedirectUrl(window.location);
           window.history.replaceState({}, document.title, clean);
         }
       } catch (error) {
         console.error(error);
+        showToast(error.message || "Sign-in link could not be completed.");
       }
     }
 
