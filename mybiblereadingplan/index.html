@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08152f">
+  <meta name="description" content="Follow the 2027 M’Cheyne Bible Reading Plan, build a daily rhythm, and track your progress.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bible Plan">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-180.png">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>My Bible Reading Plan</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to today’s reading</a>
+  <div class="offline-banner" id="offline-banner" role="status" hidden>Offline mode. Your progress is still saved on this device.</div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44" role="img">
+          <path d="M8 15l7 6 7-12 7 12 7-6-3 18H11L8 15z"/>
+          <path d="M13 36h18"/>
+        </svg>
+      </div>
+      <div>
+        <p class="brand-kicker">2027 · M’Cheyne Plan</p>
+        <h1>My Bible Reading Plan</h1>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button install-button" id="help-button" type="button" aria-label="How to use this app">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17h.01M9.09 9a3 3 0 1 1 5.83 1c0 2-3 2-3 4"/><circle cx="12" cy="12" r="9"/></svg>
+        </button>
+        <button class="icon-button install-button" id="install-button" type="button" aria-label="Install this app">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 15v4h14v-4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="view active" id="today-view" data-view="today" aria-labelledby="today-heading">
+        <div class="progress-hero royal-panel">
+          <div class="progress-ring" id="header-progress-ring" role="img" aria-label="0 percent complete">
+            <div><strong id="header-percent">0%</strong><span>complete</span></div>
+          </div>
+          <div class="hero-copy">
+            <p class="eyebrow">A year in the Word</p>
+            <h2 id="today-heading">Faithful, one day at a time.</h2>
+            <p id="hero-summary">Your progress begins with the first reading.</p>
+          </div>
+        </div>
+
+        <div class="date-navigator" aria-label="Reading date navigation">
+          <button class="icon-button" id="previous-day" type="button" aria-label="Previous day">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="date-button" id="open-calendar" type="button">
+            <span class="eyebrow" id="date-context">Today’s reading</span>
+            <strong id="active-date">Friday, January 1</strong>
+          </button>
+          <button class="icon-button" id="next-day" type="button" aria-label="Next day">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="reading-list" id="reading-list" aria-live="polite"></div>
+
+        <button class="complete-button" id="complete-button" type="button">
+          <span class="check-symbol" aria-hidden="true">✓</span>
+          <span id="complete-label">Mark this day complete</span>
+        </button>
+        <p class="save-note">Progress saves automatically on this device.</p>
+      </section>
+
+      <section class="view" id="calendar-view" data-view="calendar" aria-labelledby="calendar-heading" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">The whole year</p>
+          <h2 id="calendar-heading">Reading calendar</h2>
+          <p>Completed days carry a gold seal. Past unfinished days remain easy to recover.</p>
+        </div>
+        <div class="calendar-card">
+          <div class="month-nav">
+            <button class="icon-button" id="previous-month" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <h3 id="calendar-month">January 2027</h3>
+            <button class="icon-button" id="next-month" type="button" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="weekday-row" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+          <div class="calendar-key" aria-label="Calendar key"><span><i class="key-complete"></i>Complete</span><span><i class="key-missed"></i>Missed</span><span><i class="key-today"></i>Today</span></div>
+        </div>
+      </section>
+
+      <section class="view" id="progress-view" data-view="progress" aria-labelledby="progress-heading" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">Steady faithfulness</p>
+          <h2 id="progress-heading">Your progress</h2>
+          <p>Not perfection. A visible record of returning to the Word.</p>
+        </div>
+        <div class="progress-dashboard royal-panel">
+          <div class="progress-ring large" id="detail-progress-ring" role="img" aria-label="0 percent complete"><div><strong id="detail-percent">0%</strong><span>of the plan</span></div></div>
+          <div class="stat-grid">
+            <article><strong id="completed-count">0</strong><span>Days complete</span></article>
+            <article><strong id="missed-count">0</strong><span>Days missed</span></article>
+            <article><strong id="remaining-count">365</strong><span>Days remaining</span></article>
+          </div>
+        </div>
+        <div class="progress-card">
+          <div class="progress-copy"><strong id="progress-message">Begin with day one.</strong><span id="progress-detail">365 readings remain.</span></div>
+          <div class="linear-track" aria-hidden="true"><span id="linear-progress"></span></div>
+        </div>
+      </section>
+
+      <section class="view" id="help-view" data-view="help" aria-labelledby="help-heading" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">Start here</p>
+          <h2 id="help-heading">How to use this app</h2>
+          <p>Simple instructions for daily reading, progress tracking, and using the plan on more than one device.</p>
+        </div>
+
+        <article class="help-card royal-panel">
+          <p class="eyebrow">In one minute</p>
+          <h3>The daily rhythm</h3>
+          <ol class="help-steps">
+            <li>Open <strong>Today</strong>.</li>
+            <li>Read the four passages.</li>
+            <li>Tap <strong>Mark this day complete</strong>.</li>
+            <li>Come back tomorrow.</li>
+          </ol>
+        </article>
+
+        <article class="help-card">
+          <h3>1. Install it on iPhone or iPad</h3>
+          <p>For the best experience, add it to your Home Screen from Safari.</p>
+          <ol class="help-steps">
+            <li>Open this page in <strong>Safari</strong>.</li>
+            <li>Tap the <strong>Share</strong> button.</li>
+            <li>Choose <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong>.</li>
+          </ol>
+          <p class="help-note">On a laptop or desktop, you can keep using it in the browser. Some browsers also offer an install option.</p>
+          <button class="secondary-button" id="help-install-button" type="button">Show install steps</button>
+        </article>
+
+        <article class="help-card">
+          <h3>2. Read and check off each day</h3>
+          <ul class="help-list">
+            <li><strong>Today</strong> shows the four readings for the selected date.</li>
+            <li>Use the arrows to move one day forward or back.</li>
+            <li>Tap the date to jump into the calendar.</li>
+            <li>When you finish, tap <strong>Mark this day complete</strong>.</li>
+            <li>Tap again if you need to undo.</li>
+          </ul>
+        </article>
+
+        <article class="help-card">
+          <h3>3. Understand your progress</h3>
+          <ul class="help-list">
+            <li><strong>Percent complete</strong> is how much of the year you have finished.</li>
+            <li><strong>Days complete</strong> counts every finished day.</li>
+            <li><strong>Days missed</strong> are past days you have not finished yet.</li>
+            <li>If you complete an older day later, it is removed from missed.</li>
+            <li>Today and future days never count as missed.</li>
+          </ul>
+        </article>
+
+        <article class="help-card">
+          <h3>4. Use it on phone, tablet, and laptop</h3>
+          <p>Without backup, each device keeps its own progress.</p>
+          <p>To keep the same progress across devices:</p>
+          <ol class="help-steps">
+            <li>Open <strong>Settings</strong>.</li>
+            <li>Enter your email under <strong>Cloud backup</strong>.</li>
+            <li>Tap <strong>Send magic link</strong>.</li>
+            <li>Open the email link on that device.</li>
+            <li>Repeat once on each phone, tablet, or computer you use.</li>
+          </ol>
+          <p class="help-note">Use the same email on every device. After that, completed days can sync across your laptop, iPad, and iPhone.</p>
+          <button class="secondary-button" id="help-settings-button" type="button">Go to Settings</button>
+        </article>
+
+        <article class="help-card">
+          <h3>5. Reminders</h3>
+          <ul class="help-list">
+            <li>Choose your preferred reminder time in Settings.</li>
+            <li>That preference is saved on the device, and with your backup account after you connect.</li>
+            <li>Scheduled push delivery is still being finished, so treat the time as your planned reading hour for now.</li>
+          </ul>
+        </article>
+
+        <article class="help-card">
+          <h3>6. Offline use</h3>
+          <ul class="help-list">
+            <li>After the first successful open, the plan can be used without internet.</li>
+            <li>Your checkmarks still save on that device while offline.</li>
+            <li>When you are back online and signed into backup, use <strong>Sync now</strong> if another device needs the latest progress.</li>
+          </ul>
+        </article>
+
+        <article class="help-card">
+          <h3>Quick answers</h3>
+          <ul class="help-list">
+            <li><strong>Do I need an account?</strong> No. Backup is optional.</li>
+            <li><strong>Will my family share one plan?</strong> Each person should use their own backup email if they want separate progress.</li>
+            <li><strong>Can I catch up?</strong> Yes. Open an older day and mark it complete.</li>
+            <li><strong>Where does the plan come from?</strong> It follows the M’Cheyne plan, using the 2027 Stonebridge schedule.</li>
+          </ul>
+        </article>
+
+        <article class="help-card">
+          <h3>Privacy and terms</h3>
+          <ul class="help-list">
+            <li>Local progress stays on your device unless you choose backup.</li>
+            <li>Optional backup uses your email only for sign-in and private sync.</li>
+            <li>You can delete backup data in Settings.</li>
+          </ul>
+          <div class="legal-links">
+            <a href="./privacy.html">Read the Privacy Policy</a>
+            <a href="./terms.html">Read the Terms of Use</a>
+            <a href="mailto:CWolenhaupt@gmail.com">Email support</a>
+          </div>
+        </article>
+
+        <button class="complete-button" id="help-done-button" type="button">Return to today’s reading</button>
+      </section>
+
+      <section class="view" id="settings-view" data-view="settings" aria-labelledby="settings-heading" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">Shape the rhythm</p>
+          <h2 id="settings-heading">Settings</h2>
+          <p>Choose when the day’s reading should meet you.</p>
+        </div>
+        <div class="settings-card">
+          <div class="setting-row stacked">
+            <div>
+              <strong>How to use this app</strong>
+              <span>Install steps, daily reading, progress tracking, and multi-device backup.</span>
+            </div>
+          </div>
+          <button class="secondary-button" id="open-help-from-settings" type="button">Open instructions</button>
+        </div>
+        <div class="settings-card">
+          <div class="setting-row">
+            <div><strong>Daily reminder</strong><span>Choose your preferred local time.</span></div>
+            <input id="reminder-time" type="time" value="08:00" aria-label="Daily reminder time">
+          </div>
+          <button class="secondary-button" id="enable-reminders" type="button">Set up reminders</button>
+          <p class="setting-status" id="reminder-status">Reminder delivery is not connected yet.</p>
+        </div>
+        <div class="settings-card">
+          <div class="setting-row stacked">
+            <div><strong>Cloud backup</strong><span>Optional passwordless email backup keeps progress available if you replace your phone.</span></div>
+            <span class="status-pill" id="cloud-status-pill">Not connected</span>
+          </div>
+          <label class="field-label" for="backup-email">Email for magic link</label>
+          <input id="backup-email" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email for backup">
+          <button class="secondary-button" id="connect-cloud" type="button">Send magic link</button>
+          <button class="secondary-button" id="sync-cloud" type="button" hidden>Sync now</button>
+          <button class="secondary-button" id="sign-out-cloud" type="button" hidden>Sign out of backup</button>
+          <button class="danger-button" id="delete-backup" type="button" hidden>Delete backup data</button>
+          <p class="setting-status" id="cloud-status">Local progress works without an account.</p>
+        </div>
+        <div class="about-card">
+          <strong>About this plan</strong>
+          <p>Following the M’Cheyne Bible Reading Plan, based on the 2027 schedule published by Stonebridge Bible Church.</p>
+          <a href="https://static1.squarespace.com/static/66b39687bf13723aab113ed4/t/6b310cd99b630c079933bd44/1798376665937/Stonebridge+2027+Bible+Reading+Plan.pdf" target="_blank" rel="noopener noreferrer">View the Stonebridge source plan <span aria-hidden="true">↗</span></a>
+          <div class="legal-links">
+            <a href="./privacy.html">Privacy Policy</a>
+            <a href="./terms.html">Terms of Use</a>
+            <a href="mailto:CWolenhaupt@gmail.com">Support: CWolenhaupt@gmail.com</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tab-bar" aria-label="Primary navigation">
+      <button class="tab active" type="button" data-target="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4v-9.5zM9 20v-6h6v6"/></svg><span>Today</span></button>
+      <button class="tab" type="button" data-target="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v3m14-3v3M4 9h16M5 6h14a1 1 0 0 1 1 1v13H4V7a1 1 0 0 1 1-1z"/></svg><span>Calendar</span></button>
+      <button class="tab" type="button" data-target="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9m7 10V5m7 14v-7"/></svg><span>Progress</span></button>
+      <button class="tab" type="button" data-target="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 12l2-1-2-3-2 .5-1.5-1L15 5h-3l-.5 2.5-1.5 1L8 8 6 11l2 1v2l-2 1 2 3 2-.5 1.5 1L12 21h3l.5-2.5 1.5-1 2 .5 2-3-2-1v-2z"/></svg><span>Settings</span></button>
+    </nav>
+  </div>
+
+  <dialog id="install-dialog">
+    <div class="dialog-content">
+      <button class="dialog-close" type="button" aria-label="Close">×</button>
+      <div class="dialog-crown" aria-hidden="true">♛</div>
+      <h2>Keep the plan close</h2>
+      <p>Install it on your iPhone for a full-screen experience and reliable access, even when you’re offline.</p>
+      <ol><li>Open this page in <strong>Safari</strong>.</li><li>Tap the <strong>Share</strong> button.</li><li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li></ol>
+    </div>
+  </dialog>
+
+  <dialog id="cloud-dialog">
+    <div class="dialog-content">
+      <button class="dialog-close" type="button" aria-label="Close">×</button>
+      <div class="dialog-crown" aria-hidden="true">♛</div>
+      <h2 id="cloud-dialog-title">Cloud backup</h2>
+      <p id="cloud-dialog-body">Optional passwordless backup keeps your reading progress available across devices.</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
