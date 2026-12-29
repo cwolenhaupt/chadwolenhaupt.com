@@ -10,6 +10,9 @@ const monthNames = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "
 const elements = {
   activeDate: document.querySelector("#active-date"),
   backupEmail: document.querySelector("#backup-email"),
+  backupCode: document.querySelector("#backup-code"),
+  backupCodeBlock: document.querySelector("#backup-code-block"),
+  verifyBackupCode: document.querySelector("#verify-backup-code"),
   calendarGrid: document.querySelector("#calendar-grid"),
   calendarMonth: document.querySelector("#calendar-month"),
   cloudDialog: document.querySelector("#cloud-dialog"),
@@ -218,6 +221,7 @@ function renderSettings() {
   elements.cloudStatusPill.textContent = signedIn ? "Connected" : "Not connected";
   elements.connectCloud.hidden = signedIn;
   elements.backupEmail.hidden = signedIn;
+  elements.backupCodeBlock.hidden = signedIn;
   document.querySelector('label[for="backup-email"]')?.toggleAttribute("hidden", signedIn);
   document.querySelector("#cloud-steps")?.toggleAttribute("hidden", signedIn);
   elements.syncCloud.hidden = !signedIn;
@@ -225,7 +229,7 @@ function renderSettings() {
   elements.deleteBackup.hidden = !signedIn;
   elements.cloudStatus.textContent = signedIn
     ? "Backup is connected on this device. Use Sync now anytime you want to match this device with your saved progress."
-    : "Local progress works without an account. After you send a magic link, open the email on this same device, then confirm Settings shows Connected.";
+    : "Local progress works without an account. After you send a magic link, open the newest email on this device or enter the email code below, then confirm Settings shows Connected.";
 }
 
 function showCloudDialog(title, body) {
@@ -375,12 +379,34 @@ function bindEvents() {
       await cloud.sendMagicLink(email, redirectTo);
       showCloudDialog(
         "Check your email",
-        `We sent a sign-in link to your email. On this same device, open the newest message and tap the link. It should bring you back into the app already connected. Then open Settings and confirm it says Connected. If you want to double-check, tap Sync now.`,
+        "We sent a sign-in message to your email. On this same device, open the newest message and either tap the sign-in link or type the email code under Cloud backup and tap Verify code. Then confirm Settings says Connected. Sync now is only a follow-up after you are connected.",
       );
-      showToast("Magic link sent. Open it on this device.");
+      showToast("Magic link sent. Open the email or enter the code.");
+      elements.backupCode?.focus();
     } catch (error) {
       console.error(error);
       showToast(error.message || "Could not send magic link.");
+    }
+  });
+
+  elements.verifyBackupCode?.addEventListener("click", async () => {
+    if (!cloud) {
+      showCloudDialog("Cloud unavailable", "Backup is not configured in this build.");
+      return;
+    }
+    try {
+      await cloud.verifyEmailCode(elements.backupEmail.value, elements.backupCode.value);
+      if (elements.backupCode) elements.backupCode.value = "";
+      renderSettings();
+      await syncCloudProgress({ quiet: true });
+      showCloudDialog(
+        "Backup connected",
+        "This device is connected. If you want to double-check your progress, tap Sync now.",
+      );
+      showToast("Backup connected on this device.");
+    } catch (error) {
+      console.error(error);
+      showToast(error.message || "Could not verify that code.");
     }
   });
 

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08152f">
+  <title>Connecting backup…</title>
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <div class="app-shell legal-shell">
+    <main class="view legal-page">
+      <section class="help-card royal-panel">
+        <p class="eyebrow">Cloud backup</p>
+        <h3 id="status-title">Connecting your backup…</h3>
+        <p id="status-body">Please wait while we finish signing you in on this device.</p>
+      </section>
+      <p class="legal-nav"><a id="app-link" href="../../">Back to the app</a></p>
+    </main>
+  </div>
+  <script type="module">
+    import { createCloudClient } from "../../src/cloud.js";
+    import { appConfig } from "../../src/config.js";
+
+    const title = document.querySelector("#status-title");
+    const body = document.querySelector("#status-body");
+    const appHref = new URL("../../", window.location.href).href;
+
+    document.querySelector("#app-link").setAttribute("href", appHref);
+
+    const cloud = createCloudClient({
+      supabaseUrl: appConfig.supabaseUrl,
+      anonKey: appConfig.anonKey,
+    });
+
+    try {
+      if (!cloud) {
+        throw new Error("Backup is not configured in this build.");
+      }
+      const session = await cloud.exchangeCodeFromUrl(window.location.href);
+      if (!session?.access_token) {
+        throw new Error(
+          "This sign-in link did not include a usable login code. Request a new magic link or enter the email code in Settings.",
+        );
+      }
+      title.textContent = "Backup connected";
+      body.textContent = "Taking you back to the reading plan…";
+      window.location.replace(appHref);
+    } catch (error) {
+      console.error(error);
+      title.textContent = "Could not finish sign-in";
+      body.textContent =
+        (error && error.message) ||
+        "Please return to the app, request a new magic link, and open the newest email on this device.";
+    }
+  </script>
+</body>
+</html>

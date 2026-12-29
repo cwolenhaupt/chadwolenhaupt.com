@@ -20,14 +20,14 @@ test("normalizeEmail trims and lowercases addresses", () => {
   assert.equal(normalizeEmail(""), null);
 });
 
-test("resolveAuthRedirectUrl forces the app path on the personal domain root", () => {
+test("resolveAuthRedirectUrl forces the app callback path on the personal domain", () => {
   assert.equal(
     resolveAuthRedirectUrl({
       origin: "https://chadwolenhaupt.com",
       hostname: "chadwolenhaupt.com",
       pathname: "/",
     }),
-    "https://chadwolenhaupt.com/mybiblereadingplan/",
+    "https://chadwolenhaupt.com/mybiblereadingplan/auth/callback/",
   );
   assert.equal(
     resolveAuthRedirectUrl({
@@ -35,7 +35,7 @@ test("resolveAuthRedirectUrl forces the app path on the personal domain root", (
       hostname: "chadwolenhaupt.com",
       pathname: "/mybiblereadingplan/",
     }),
-    "https://chadwolenhaupt.com/mybiblereadingplan/",
+    "https://chadwolenhaupt.com/mybiblereadingplan/auth/callback/",
   );
   assert.equal(
     resolveAuthRedirectUrl({
@@ -43,6 +43,6 @@ test("resolveAuthRedirectUrl forces the app path on the personal domain root", (
       hostname: "127.0.0.1",
       pathname: "/mybiblereadingplan/",
     }),
-    "http://127.0.0.1:4173/mybiblereadingplan/",
+    "http://127.0.0.1:4173/mybiblereadingplan/auth/callback/",
   );
 });
