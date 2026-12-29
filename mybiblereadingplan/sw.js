@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-bible-plan-v7";
+const CACHE_NAME = "my-bible-plan-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const APP_SHELL = [
   "./icons/icon.svg",
   "./icons/icon-180.png",
   "./icons/icon-192.png",
+  "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./src/calendar.js",
@@ -19,6 +20,7 @@ const APP_SHELL = [
   "./src/storage.js",
   "./src/cloud.js",
   "./src/config.js",
+  "./src/reminders.js",
   "./src/data/readings.json",
 ];
 

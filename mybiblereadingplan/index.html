@@ -189,8 +189,11 @@
           <h3>5. Reminders</h3>
           <ul class="help-list">
             <li>Choose your preferred reminder time in Settings.</li>
-            <li>That preference is saved on the device, and with your backup account after you connect.</li>
-            <li>Scheduled push delivery is still being finished, so treat the time as your planned reading hour for now.</li>
+            <li>Tap <strong>Allow notifications</strong> so this device can show alerts.</li>
+            <li>Use <strong>Send test reminder now</strong> to verify a notification immediately.</li>
+            <li>Use <strong>Remind me in 1 minute</strong> to test a delayed alert while the app stays open.</li>
+            <li>On iPhone, install the app to your Home Screen before testing notifications.</li>
+            <li>Automatic every-day push scheduling is still being finished; these tests work before January 1.</li>
           </ul>
         </article>
 
@@ -247,11 +250,14 @@
         </div>
         <div class="settings-card">
           <div class="setting-row">
-            <div><strong>Daily reminder</strong><span>Choose your preferred local time.</span></div>
+            <div><strong>Daily reminder</strong><span>Choose your preferred local time. You can test notifications before January 1.</span></div>
             <input id="reminder-time" type="time" value="08:00" aria-label="Daily reminder time">
           </div>
-          <button class="secondary-button" id="enable-reminders" type="button">Set up reminders</button>
+          <button class="secondary-button" id="enable-reminders" type="button">Allow notifications</button>
+          <button class="secondary-button" id="test-reminder-now" type="button">Send test reminder now</button>
+          <button class="secondary-button" id="test-reminder-minute" type="button">Remind me in 1 minute</button>
           <p class="setting-status" id="reminder-status">Reminder delivery is not connected yet.</p>
+          <p class="setting-status">On iPhone, install the app to your Home Screen first for the most reliable test. Keep the app open for the 1-minute test.</p>
         </div>
         <div class="settings-card">
           <div class="setting-row stacked">
