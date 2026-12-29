@@ -176,12 +176,12 @@
             <li>Tap <strong>Send magic link</strong>.</li>
             <li>Open your email on <strong>this same phone, tablet, or computer</strong>.</li>
             <li>Tap the newest sign-in link. It should open a short “Connecting backup” page and then return you to the app.</li>
-            <li>If the link shows an error or 404, stay in the app, enter the email code under Cloud backup, and tap <strong>Verify code</strong>.</li>
             <li>Return to <strong>Settings</strong> and confirm it says <strong>Connected</strong>.</li>
             <li>If needed, tap <strong>Sync now</strong> once to finish matching this device with your backup.</li>
+            <li>Only if the email shows a 6-digit code and the link fails, enter that code under Cloud backup and tap <strong>Verify code</strong>.</li>
             <li>Repeat those steps once on each device you use, with the same email.</li>
           </ol>
-          <p class="help-note">The important move after the email arrives is either opening the newest link on this device or entering the email code here. <strong>Sync now</strong> is only the cleanup step after the app already shows Connected.</p>
+          <p class="help-note">The main step after the email arrives is opening the newest sign-in link on this device. <strong>Sync now</strong> is only the cleanup step after Settings already shows Connected. A typed code is optional and only appears in some email setups.</p>
           <button class="secondary-button" id="help-settings-button" type="button">Go to Settings</button>
         </article>
 
@@ -262,9 +262,10 @@
           <input id="backup-email" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email for backup">
           <button class="secondary-button" id="connect-cloud" type="button">Send magic link</button>
           <div id="backup-code-block">
-            <label class="field-label" for="backup-code">Code from email</label>
-            <input id="backup-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" aria-label="Email sign-in code">
+            <label class="field-label" for="backup-code">Email code if one appears</label>
+            <input id="backup-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Optional 6-digit code" aria-label="Optional email sign-in code">
             <button class="secondary-button" id="verify-backup-code" type="button">Verify code</button>
+            <p class="setting-status">Most default emails include a sign-in link only. Use the link first. Enter a code here only if your email shows one.</p>
           </div>
           <button class="secondary-button" id="sync-cloud" type="button" hidden>Sync now</button>
           <button class="secondary-button" id="sign-out-cloud" type="button" hidden>Sign out of backup</button>
@@ -273,10 +274,10 @@
           <ol class="help-steps cloud-steps" id="cloud-steps">
             <li>Enter your email and tap <strong>Send magic link</strong>.</li>
             <li>Open the newest email on <strong>this same device</strong>.</li>
-            <li>Preferred: tap the sign-in link so it returns you to the app.</li>
-            <li>If the link fails or shows an error, type the email code here and tap <strong>Verify code</strong>.</li>
+            <li>Tap the sign-in link. It should open “Connecting backup…” and return you to the app.</li>
             <li>Come back here and confirm it says <strong>Connected</strong>.</li>
             <li>Tap <strong>Sync now</strong> if you want to double-check that this device matches your backup.</li>
+            <li>Only if the email shows a 6-digit code and the link fails, enter that code and tap <strong>Verify code</strong>.</li>
           </ol>
         </div>
         <div class="about-card">

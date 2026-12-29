@@ -229,7 +229,7 @@ function renderSettings() {
   elements.deleteBackup.hidden = !signedIn;
   elements.cloudStatus.textContent = signedIn
     ? "Backup is connected on this device. Use Sync now anytime you want to match this device with your saved progress."
-    : "Local progress works without an account. After you send a magic link, open the newest email on this device or enter the email code below, then confirm Settings shows Connected.";
+    : "Local progress works without an account. After you send a magic link, open the newest email on this device and tap the sign-in link. Then confirm Settings shows Connected.";
 }
 
 function showCloudDialog(title, body) {
@@ -379,9 +379,9 @@ function bindEvents() {
       await cloud.sendMagicLink(email, redirectTo);
       showCloudDialog(
         "Check your email",
-        "We sent a sign-in message to your email. On this same device, open the newest message and either tap the sign-in link or type the email code under Cloud backup and tap Verify code. Then confirm Settings says Connected. Sync now is only a follow-up after you are connected.",
+        "We sent a sign-in message to your email. On this same device, open the newest message and tap the sign-in link. It should briefly say Connecting backup and then return you to the app. After that, open Settings and confirm it says Connected. Sync now is only a follow-up after you are connected. If your email happens to include a 6-digit code, you can enter that under Cloud backup instead of using the link.",
       );
-      showToast("Magic link sent. Open the email or enter the code.");
+      showToast("Magic link sent. Open the newest email link on this device.");
       elements.backupCode?.focus();
     } catch (error) {
       console.error(error);
