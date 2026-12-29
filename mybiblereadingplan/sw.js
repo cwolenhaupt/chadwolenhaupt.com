@@ -1,9 +1,11 @@
-const CACHE_NAME = "my-bible-plan-v5";
+const CACHE_NAME = "my-bible-plan-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./privacy.html",
   "./terms.html",
+  "./auth/callback/",
+  "./auth/callback/index.html",
   "./styles.css",
   "./app.js",
   "./manifest.webmanifest",

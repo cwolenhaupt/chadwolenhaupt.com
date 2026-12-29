@@ -14,26 +14,30 @@ export function resolveAuthRedirectUrl(
   locationLike = globalThis.location,
   appPath = "/mybiblereadingplan/",
 ) {
+  const callbackSuffix = "auth/callback/";
   if (!locationLike) {
-    return `https://chadwolenhaupt.com${appPath}`;
+    return `https://chadwolenhaupt.com${appPath}${callbackSuffix}`;
   }
   const origin = locationLike.origin || "https://chadwolenhaupt.com";
   const host = locationLike.hostname || "";
   const path = locationLike.pathname || "/";
-  if (host.endsWith("chadwolenhaupt.com") && !path.includes("/mybiblereadingplan")) {
-    return `${origin}${appPath}`;
+
+  let appBase;
+  if (host.endsWith("chadwolenhaupt.com")) {
+    appBase = `${origin}${appPath}`;
+  } else if (path.includes("/mybiblereadingplan")) {
+    const idx = path.indexOf("/mybiblereadingplan");
+    const prefix = path.slice(0, idx + "/mybiblereadingplan".length);
+    appBase = `${origin}${prefix.endsWith("/") ? prefix : `${prefix}/`}`;
+  } else {
+    const folder = path.endsWith("/") ? path : path.replace(/[^/]+$/, "");
+    appBase = `${origin}${folder.endsWith("/") ? folder : `${folder}/`}`;
   }
-  if (path.includes("/mybiblereadingplan")) {
-    const base = path.endsWith("/")
-      ? path
-      : path.replace(/\/index\.html?$/, "/");
-    const normalized = base.includes("/mybiblereadingplan/")
-      ? base.slice(0, base.indexOf("/mybiblereadingplan/") + "/mybiblereadingplan/".length)
-      : `${base.replace(/\/?$/, "/")}`;
-    return `${origin}${normalized.endsWith("/") ? normalized : `${normalized}/`}`;
+
+  if (!appBase.endsWith("/")) {
+    appBase += "/";
   }
-  const folder = path.endsWith("/") ? path : path.replace(/[^/]+$/, "");
-  return `${origin}${folder.endsWith("/") ? folder : `${folder}/`}`;
+  return `${appBase}${callbackSuffix}`;
 }
 
 export function createCloudClient({
@@ -135,6 +139,32 @@ export function createCloudClient({
         },
       });
       return normalized;
+    },
+    async verifyEmailCode(email, token) {
+      const normalized = normalizeEmail(email);
+      const code = String(token || "").trim();
+      if (!normalized) {
+        throw new Error("Enter the same email address you used for the magic link.");
+      }
+      if (!/^\d{6,8}$/.test(code)) {
+        throw new Error("Enter the 6-digit code from your email.");
+      }
+      const verified = await request("/auth/v1/verify", {
+        method: "POST",
+        body: {
+          email: normalized,
+          token: code,
+          type: "email",
+        },
+        headers: {
+          Authorization: `Bearer ${anonKey}`,
+        },
+      });
+      return hydrateSession({
+        access_token: verified.access_token,
+        refresh_token: verified.refresh_token,
+        user: verified.user,
+      });
     },
     async exchangeCodeFromUrl(url = globalThis.location?.href) {
       if (!url) return null;

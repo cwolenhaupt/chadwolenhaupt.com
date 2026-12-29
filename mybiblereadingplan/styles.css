@@ -118,7 +118,8 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .setting-row span, .setting-status, .about-card p { color: var(--ink-soft); font-size: .82rem; line-height: 1.45; }
 .setting-row.stacked { align-items: flex-start; }
 input[type="time"],
-input[type="email"] {
+input[type="email"],
+input[type="text"] {
   min-height: 44px;
   padding: .55rem .7rem;
   border: 1px solid var(--line);
