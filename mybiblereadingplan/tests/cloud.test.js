@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { mergeCompletedDates, normalizeEmail } from "../src/cloud.js";
+import {
+  mergeCompletedDates,
+  normalizeEmail,
+  resolveAuthRedirectUrl,
+} from "../src/cloud.js";
 
 test("mergeCompletedDates unions local and remote without duplicates", () => {
   const merged = mergeCompletedDates(
@@ -14,4 +18,31 @@ test("mergeCompletedDates unions local and remote without duplicates", () => {
 test("normalizeEmail trims and lowercases addresses", () => {
   assert.equal(normalizeEmail("  Chad@Example.com "), "chad@example.com");
   assert.equal(normalizeEmail(""), null);
+});
+
+test("resolveAuthRedirectUrl forces the app path on the personal domain root", () => {
+  assert.equal(
+    resolveAuthRedirectUrl({
+      origin: "https://chadwolenhaupt.com",
+      hostname: "chadwolenhaupt.com",
+      pathname: "/",
+    }),
+    "https://chadwolenhaupt.com/mybiblereadingplan/",
+  );
+  assert.equal(
+    resolveAuthRedirectUrl({
+      origin: "https://chadwolenhaupt.com",
+      hostname: "chadwolenhaupt.com",
+      pathname: "/mybiblereadingplan/",
+    }),
+    "https://chadwolenhaupt.com/mybiblereadingplan/",
+  );
+  assert.equal(
+    resolveAuthRedirectUrl({
+      origin: "http://127.0.0.1:4173",
+      hostname: "127.0.0.1",
+      pathname: "/mybiblereadingplan/",
+    }),
+    "http://127.0.0.1:4173/mybiblereadingplan/",
+  );
 });

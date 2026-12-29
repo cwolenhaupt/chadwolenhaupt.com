@@ -2,6 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+(function () {
+  try {
+    var path = location.pathname || "/";
+    if (path !== "/" && path !== "") return;
+    var search = location.search || "";
+    var hash = location.hash || "";
+    var blob = search + hash;
+    if (
+      blob.indexOf("access_token") !== -1 ||
+      blob.indexOf("refresh_token") !== -1 ||
+      blob.indexOf("token_hash") !== -1 ||
+      blob.indexOf("type=signup") !== -1 ||
+      blob.indexOf("type=magiclink") !== -1 ||
+      blob.indexOf("type=email") !== -1 ||
+      search.indexOf("code=") !== -1
+    ) {
+      location.replace("/mybiblereadingplan/" + search + hash);
+    }
+  } catch (e) {}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chad Wolenhaupt</title>
 <meta name="description" content="Chad Wolenhaupt is an author, retired founder, and builder calling people toward a more intentional life. Weekly writing at Real Talk, and the books The Presence of a Father and The Language of Grace.">
