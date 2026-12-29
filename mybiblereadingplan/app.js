@@ -219,12 +219,13 @@ function renderSettings() {
   elements.connectCloud.hidden = signedIn;
   elements.backupEmail.hidden = signedIn;
   document.querySelector('label[for="backup-email"]')?.toggleAttribute("hidden", signedIn);
+  document.querySelector("#cloud-steps")?.toggleAttribute("hidden", signedIn);
   elements.syncCloud.hidden = !signedIn;
   elements.signOutCloud.hidden = !signedIn;
   elements.deleteBackup.hidden = !signedIn;
   elements.cloudStatus.textContent = signedIn
-    ? "Backup is connected. Progress can sync to your private account."
-    : "Local progress works without an account.";
+    ? "Backup is connected on this device. Use Sync now anytime you want to match this device with your saved progress."
+    : "Local progress works without an account. After you send a magic link, open the email on this same device, then confirm Settings shows Connected.";
 }
 
 function showCloudDialog(title, body) {
@@ -374,9 +375,9 @@ function bindEvents() {
       await cloud.sendMagicLink(email, redirectTo);
       showCloudDialog(
         "Check your email",
-        `We sent a passwordless sign-in link. Open it on this device to connect backup. It should return you to ${redirectTo}`,
+        `We sent a sign-in link to your email. On this same device, open the newest message and tap the link. It should bring you back into the app already connected. Then open Settings and confirm it says Connected. If you want to double-check, tap Sync now.`,
       );
-      showToast("Magic link sent.");
+      showToast("Magic link sent. Open it on this device.");
     } catch (error) {
       console.error(error);
       showToast(error.message || "Could not send magic link.");
@@ -466,6 +467,9 @@ async function start() {
         ) {
           const clean = resolveAuthRedirectUrl(window.location);
           window.history.replaceState({}, document.title, clean);
+          if (authed) {
+            showToast("Backup connected on this device.");
+          }
         }
       } catch (error) {
         console.error(error);
