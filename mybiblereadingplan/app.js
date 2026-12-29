@@ -1,6 +1,12 @@
 import { buildCalendarCells, entryStatus, formatPlanDate } from "./src/calendar.js";
 import { createCloudClient, resolveAuthRedirectUrl } from "./src/cloud.js";
 import { appConfig } from "./src/config.js";
+import {
+  buildReminderCopy,
+  ensureNotificationPermission,
+  scheduleLocalReminder,
+  showReadingReminder,
+} from "./src/reminders.js";
 import { computeStats, formatPercent, resolveActiveDate, toggleCompleted } from "./src/progress.js";
 import { loadLocalState, saveLocalState } from "./src/storage.js";
 
@@ -29,6 +35,8 @@ const elements = {
   detailPercent: document.querySelector("#detail-percent"),
   detailProgressRing: document.querySelector("#detail-progress-ring"),
   enableReminders: document.querySelector("#enable-reminders"),
+  testReminderNow: document.querySelector("#test-reminder-now"),
+  testReminderMinute: document.querySelector("#test-reminder-minute"),
   headerPercent: document.querySelector("#header-percent"),
   headerProgressRing: document.querySelector("#header-progress-ring"),
   heroSummary: document.querySelector("#hero-summary"),
@@ -67,6 +75,7 @@ let activeDate;
 let calendarMonth = 0;
 let installPrompt = null;
 let toastTimer = null;
+let minuteReminderTimer = null;
 let cloud = createCloudClient({
   supabaseUrl: appConfig.supabaseUrl,
   anonKey: appConfig.anonKey,
@@ -212,11 +221,25 @@ function renderCalendar() {
 function renderSettings() {
   elements.reminderTime.value = localState.reminderTime;
   const signedIn = Boolean(cloud?.getSession()?.access_token);
-  elements.reminderStatus.textContent = localState.reminderEnabled
-    ? `Reminder scheduled for ${localState.reminderTime}.`
-    : signedIn
-      ? `Preferred time saved as ${localState.reminderTime}. Enable delivery when you are ready.`
-      : `Preferred time saved as ${localState.reminderTime}. Sign in to backup before enabling delivery.`;
+  const notificationState =
+    typeof Notification === "undefined" ? "unsupported" : Notification.permission;
+
+  if (notificationState === "unsupported") {
+    elements.reminderStatus.textContent =
+      `Preferred time saved as ${localState.reminderTime}. Notifications are not available in this browser.`;
+  } else if (notificationState === "granted" && localState.reminderEnabled) {
+    elements.reminderStatus.textContent =
+      `Notifications allowed. Preferred daily time: ${localState.reminderTime}. Use the test buttons anytime, including before January 1.`;
+  } else if (notificationState === "granted") {
+    elements.reminderStatus.textContent =
+      `Notifications allowed. Preferred time ${localState.reminderTime} is saved. Tap Allow notifications to mark reminders enabled.`;
+  } else if (notificationState === "denied") {
+    elements.reminderStatus.textContent =
+      `Notifications are blocked on this device. Preferred time ${localState.reminderTime} is still saved.`;
+  } else {
+    elements.reminderStatus.textContent =
+      `Preferred time saved as ${localState.reminderTime}. Tap Allow notifications, then send a test reminder.`;
+  }
 
   elements.cloudStatusPill.textContent = signedIn ? "Connected" : "Not connected";
   elements.connectCloud.hidden = signedIn;
@@ -230,6 +253,39 @@ function renderSettings() {
   elements.cloudStatus.textContent = signedIn
     ? "Backup is connected on this device. Use Sync now anytime you want to match this device with your saved progress."
     : "Local progress works without an account. After you send a magic link, open the newest email on this device and tap the sign-in link. Then confirm Settings shows Connected.";
+}
+
+function currentReminderPayload(mode = "now") {
+  const entry = entryByDate.get(activeDate);
+  return buildReminderCopy({
+    activeDate,
+    readings: entry?.readings || [],
+    mode,
+  });
+}
+
+async function enableLocalReminders() {
+  await ensureNotificationPermission();
+  localState.reminderEnabled = true;
+  saveLocalState(window.localStorage, localState);
+  renderSettings();
+  if (cloud?.getSession()?.access_token) {
+    syncCloudProgress({ quiet: true });
+  }
+  showCloudDialog(
+    "Notifications allowed",
+    "This device can show reading reminders. Use Send test reminder now, or Remind me in 1 minute, to verify before January 1. Automatic daily scheduling is still being finished.",
+  );
+  showToast("Notifications allowed on this device.");
+}
+
+async function sendTestReminder(mode = "now") {
+  const payload = currentReminderPayload(mode);
+  await showReadingReminder(payload);
+  localState.reminderEnabled = true;
+  saveLocalState(window.localStorage, localState);
+  renderSettings();
+  showToast(mode === "minute" ? "One-minute reminder fired." : "Test reminder sent.");
 }
 
 function showCloudDialog(title, body) {
@@ -304,21 +360,15 @@ function moveActiveDate(offset) {
 }
 
 function openReminderHelp() {
-  if (cloud?.getSession()?.access_token) {
-    localState.reminderEnabled = true;
-    saveLocalState(window.localStorage, localState);
-    renderSettings();
-    syncCloudProgress({ quiet: true });
+  enableLocalReminders().catch((error) => {
+    console.error(error);
     showCloudDialog(
-      "Reminder preference saved",
-      "Your preferred time is stored with your backup account. Scheduled push delivery is the next backend step and is not fully live yet.",
+      "Could not enable notifications",
+      error.message ||
+        "On iPhone, install the app to your Home Screen from Safari, open it from there, and try again.",
     );
-    return;
-  }
-  showCloudDialog(
-    "Connect backup first",
-    "Daily push delivery needs your optional backup account so the reminder can follow you across devices. Send a magic link below, then return here.",
-  );
+    showToast(error.message || "Could not enable notifications.");
+  });
 }
 
 function bindEvents() {
@@ -359,6 +409,37 @@ function bindEvents() {
     }
   });
   elements.enableReminders.addEventListener("click", openReminderHelp);
+  elements.testReminderNow?.addEventListener("click", () => {
+    sendTestReminder("now").catch((error) => {
+      console.error(error);
+      showToast(error.message || "Could not send test reminder.");
+    });
+  });
+  elements.testReminderMinute?.addEventListener("click", async () => {
+    try {
+      await ensureNotificationPermission();
+      if (minuteReminderTimer) {
+        window.clearTimeout(minuteReminderTimer);
+      }
+      minuteReminderTimer = scheduleLocalReminder(() => {
+        sendTestReminder("minute").catch((error) => {
+          console.error(error);
+          showToast(error.message || "Could not send the delayed reminder.");
+        });
+      }, 60_000);
+      localState.reminderEnabled = true;
+      saveLocalState(window.localStorage, localState);
+      renderSettings();
+      showCloudDialog(
+        "One-minute test armed",
+        "Keep this app open. In about one minute you should get a test reading reminder on this device.",
+      );
+      showToast("One-minute reminder scheduled. Keep the app open.");
+    } catch (error) {
+      console.error(error);
+      showToast(error.message || "Could not schedule the one-minute test.");
+    }
+  });
 
   elements.helpButton?.addEventListener("click", () => switchView("help"));
   elements.openHelpFromSettings?.addEventListener("click", () => switchView("help"));
