@@ -185,6 +185,14 @@ input[type="email"] {
 .help-card .secondary-button {
   margin-top: 1rem;
 }
+.cloud-steps {
+  margin-top: 1rem;
+  padding: .9rem 1rem .9rem 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #faf6ee;
+  font-size: .9rem;
+}
 
 .legal-shell {
   min-height: 100vh;
